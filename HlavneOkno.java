@@ -2,16 +2,23 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridLayout;
+import java.io.File;
+import java.io.IOException;
 
 
 public class HlavneOkno extends JFrame {
@@ -35,6 +42,7 @@ public class HlavneOkno extends JFrame {
     private final JButton tlacidloSetup;
     private final JButton tlacidloGo;
     private final JButton tlacidloKrok;
+    private final JButton tlacidloExperiment;
     private final JSlider posuvnikRychlost;
     private final JLabel monitorVyhorene;
     private final JLabel monitorKroky;
@@ -64,6 +72,8 @@ public class HlavneOkno extends JFrame {
         this.tlacidloSetup.addActionListener(e -> this.setup());
         this.tlacidloGo.addActionListener(e -> this.prepniBeh());
         this.tlacidloKrok.addActionListener(e -> this.jedenKrok());
+        this.tlacidloExperiment = new JButton("Experiment…");
+        this.tlacidloExperiment.addActionListener(e -> this.spustiExperiment());
 
        
         this.posuvnikRychlost = new JSlider(0, 100, 70);
@@ -139,6 +149,57 @@ public class HlavneOkno extends JFrame {
         }
     }
 
+    private void spustiExperiment() {
+        JSpinner od = new JSpinner(new SpinnerNumberModel(50, 0, 100, 1));
+        JSpinner po = new JSpinner(new SpinnerNumberModel(70, 0, 100, 1));
+        JSpinner opakovania = new JSpinner(new SpinnerNumberModel(20, 1, 1000, 1));
+        JPanel nastavenia = new JPanel(new GridLayout(0, 2, 10, 5));
+        nastavenia.add(new JLabel("Hustota od (%):"));
+        nastavenia.add(od);
+        nastavenia.add(new JLabel("Hustota do (%):"));
+        nastavenia.add(po);
+        nastavenia.add(new JLabel("Opakovaní pre hustotu:"));
+        nastavenia.add(opakovania);
+
+        if (JOptionPane.showConfirmDialog(this, nastavenia, "Experiment",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        int hustotaOd = (Integer)od.getValue();
+        int hustotaDo = (Integer)po.getValue();
+        if (hustotaOd > hustotaDo) {
+            JOptionPane.showMessageDialog(this, "Hustota „od“ nemôže byť väčšia ako „do“.");
+            return;
+        }
+
+        JFileChooser vyber = new JFileChooser();
+        vyber.setSelectedFile(new File("vysledky.csv"));
+        if (vyber.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        String subor = vyber.getSelectedFile().getPath();
+        Experiment experiment = new Experiment(SIRKA_LESA, VYSKA_LESA, hustotaOd, hustotaDo, (Integer)opakovania.getValue());
+
+        // experiment trvá niekoľko sekúnd - beží na pozadí, aby okno nezamrzlo
+        this.tlacidloExperiment.setEnabled(false);
+        this.nastavStav("Experiment beží...");
+        new Thread(() -> {
+            String sprava;
+            try {
+                experiment.spusti(subor);
+                sprava = "Experiment hotový, výsledky uložené do " + subor;
+            } catch (IOException e) {
+                sprava = "Nepodarilo sa uložiť CSV: " + e.getMessage();
+            }
+            String vysledok = sprava;
+            SwingUtilities.invokeLater(() -> {
+                this.tlacidloExperiment.setEnabled(true);
+                this.nastavStav(vysledok);
+                JOptionPane.showMessageDialog(this, vysledok);
+            });
+        }).start();
+    }
+
     private void aktualizujTlacidla() {
         boolean lesExistuje = this.simulacia != null;
         boolean skoncene = lesExistuje && this.simulacia.jeKoniec();
@@ -197,6 +258,8 @@ public class HlavneOkno extends JFrame {
         this.pridajDoPanela(panel, this.posuvnikHustota);
         panel.add(Box.createVerticalStrut(15));
         this.pridajDoPanela(panel, tlacidla);
+        panel.add(Box.createVerticalStrut(5));
+        this.pridajDoPanela(panel, this.tlacidloExperiment);
         panel.add(Box.createVerticalStrut(15));
         this.pridajDoPanela(panel, new JLabel("Rýchlosť (pomaly – rýchlo):"));
         this.pridajDoPanela(panel, this.posuvnikRychlost);
