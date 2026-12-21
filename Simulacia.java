@@ -65,4 +65,26 @@ public class Simulacia {
     public int getPocetKrokov() {
         return this.pocetKrokov;
     }
+
+    // ------------------------------------------------------------------
+    // TODO Člen 2 – GUI / vizualizácia už tieto metódy volajú (názvy nemeniť)
+    // ------------------------------------------------------------------
+
+    /**
+     * TODO Člen 2: nastaviť vietor. sila je 0 – 1.
+     * Po vetre sa oheň šíri s väčšou pravdepodobnosťou,
+     * pri silnom vetre môže preskočiť jedno prázdne políčko.
+     * Volá ho GUI pri zmene smeru / sily. Zatiaľ nerobí nič.
+     */
+    public void setVietor(SmerVetra smer, double sila) {
+    }
+
+    /**
+     * TODO Člen 2: intenzita ohňa na políčku 0 – 3
+     * (0 = nehorí, 3 = horí naplno, 2 a 1 = uhlíky dohasínajú).
+     * Použije ju Člen 3 na farby. Zatiaľ vracia 0.
+     */
+    public int getIntenzita(int x, int y) {
+        return 0;
+    }
 }
