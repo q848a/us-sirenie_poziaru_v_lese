@@ -1,13 +1,18 @@
 import java.util.Random;
 
-
 public class Les {
     private final StavPolicka[][] policka;
     private final int pocetStromov;
+    private final double hustota;
 
     public Les(int sirka, int vyska, double hustota) {
+        this(sirka, vyska, hustota, new Random().nextLong());
+    }
+    
+    public Les(int sirka, int vyska, double hustota, long seed) {
+        this.hustota = hustota;
         this.policka = new StavPolicka[sirka][vyska];
-        Random nahoda = new Random();
+        Random nahoda = new Random(seed);
         int stromy = 0;
         for (int x = 0; x < sirka; x++) {
             for (int y = 0; y < vyska; y++) {
@@ -38,34 +43,23 @@ public class Les {
         return this.policka[0].length;
     }
 
-
     public int getPocetStromov() {
         return this.pocetStromov;
     }
-
-    // ------------------------------------------------------------------
-    // TODO Člen 1 – GUI už tieto metódy volá, doplň ich telo (názvy nemeniť)
-    // ------------------------------------------------------------------
-
-    /**
-     * TODO Člen 1: vygenerovať les pomocou new Random(seed),
-     * aby rovnaký seed dal vždy rovnaký les.
-     * Zatiaľ seed ignoruje.
-     */
-    public Les(int sirka, int vyska, double hustota, long seed) {
-        this(sirka, vyska, hustota);
-    }
-
-    /**
-     * TODO Člen 1: vrátiť les do stavu po vygenerovaní
-     * (horiace, dohorievajúce a vyhorené políčka späť na STROM).
-     * Volá ho tlačidlo Reset. Zatiaľ nerobí nič.
-     */
-    public void reset() {
-    }
-
-    /** TODO Člen 1: vrátiť hustotu, s ktorou bol les vytvorený. */
+    
     public double getHustota() {
-        return 0;
+        return this.hustota;
+    }
+
+    public void reset() {
+        for (int x = 0; x < this.getSirka(); x++) {
+            for (int y = 0; y < this.getVyska(); y++) {
+                if (this.policka[x][y] == StavPolicka.HORI 
+                        || this.policka[x][y] == StavPolicka.DOHORIEVA 
+                        || this.policka[x][y] == StavPolicka.VYHORENE) {
+                    this.policka[x][y] = StavPolicka.STROM;
+                }
+            }
+        }
     }
 }
