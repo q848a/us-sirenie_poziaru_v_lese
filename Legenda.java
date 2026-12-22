@@ -7,6 +7,9 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+/**
+ * Legenda farieb lesa – rovnaké farby ako v ZobrazenieLesa.
+ */
 public class Legenda extends JPanel {
     private static final int VELKOST_STVORCEKA = 16;
     private static final int RIADOK = 24;

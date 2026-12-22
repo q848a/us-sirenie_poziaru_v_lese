@@ -1,3 +1,4 @@
+
 public enum StavPolicka {
     PRAZDNE,
     STROM,

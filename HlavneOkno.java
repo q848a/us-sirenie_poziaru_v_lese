@@ -29,23 +29,41 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Random;
 
+/**
+ * Hlavné okno aplikácie – ovládanie simulácie (Člen 4).
+ *
+ * Vľavo: hustota, tlačidlá (Setup, Go/Pauza, Krok, Reset, Experiment),
+ * rýchlosť, vietor a monitory. V strede les, vpravo legenda a graf priebehu.
+ *
+ * Klávesové skratky: S = Setup, medzerník = Go/Pauza, K = Krok, R = Reset.
+ *
+ * GUI volá tieto metódy ostatných členov (názvy nemeniť):
+ *  - Člen 1: new Les(sirka, vyska, hustota, seed), les.reset()
+ *  - Člen 2: simulacia.setVietor(SmerVetra, double sila 0 – 1)
+ *  - Člen 3: Legenda, GrafPriebehu.pridajBod(krok, percento), GrafPriebehu.vymaz()
+ *  - Člen 5: Experiment, Statistika
+ */
 public class HlavneOkno extends JFrame {
+
     private static final int SIRKA_LESA = 120;
     private static final int VYSKA_LESA = 120;
 
     private static final int MIN_ONESKORENIE = 5;
     private static final int MAX_ONESKORENIE = 500;
 
+    // Model
     private Les les;
     private Simulacia simulacia;
     private long seed;
     private int hustotaLesa;
     private final Random generatorSeedov;
 
+    // Zobrazenie (Člen 3)
     private final ZobrazenieLesa zobrazenie;
     private final Legenda legenda;
     private final GrafPriebehu graf;
 
+    // Ovládacie prvky
     private final JSlider posuvnikHustota;
     private final JLabel popisHustota;
     private final JButton tlacidloSetup;
@@ -71,6 +89,7 @@ public class HlavneOkno extends JFrame {
         this.legenda = new Legenda();
         this.graf = new GrafPriebehu();
 
+        // --- Hustota ---
         this.posuvnikHustota = new JSlider(0, 100, 59);
         this.posuvnikHustota.setMajorTickSpacing(25);
         this.posuvnikHustota.setMinorTickSpacing(5);
@@ -79,6 +98,7 @@ public class HlavneOkno extends JFrame {
         this.popisHustota = new JLabel();
         this.posuvnikHustota.addChangeListener(e -> this.aktualizujPopisHustoty());
 
+        // --- Tlačidlá ---
         this.tlacidloSetup = new JButton("Setup");
         this.tlacidloGo = new JButton("Go");
         this.tlacidloKrok = new JButton("Krok");
@@ -94,6 +114,7 @@ public class HlavneOkno extends JFrame {
         this.tlacidloKrok.setToolTipText("Jeden krok simulácie (K)");
         this.tlacidloReset.setToolTipText("Ten istý les znova od začiatku (R)");
 
+        // --- Rýchlosť ---
         this.posuvnikRychlost = new JSlider(0, 100, 70);
         java.util.Hashtable<Integer, JLabel> popisyRychlosti = new java.util.Hashtable<>();
         popisyRychlosti.put(0, new JLabel("pomaly"));
@@ -103,12 +124,14 @@ public class HlavneOkno extends JFrame {
         this.posuvnikRychlost.setPaintTicks(true);
         this.posuvnikRychlost.setPaintLabels(true);
 
+        // --- Vietor (Člen 2: Simulacia.setVietor) ---
         this.vyberSmeruVetra = new JComboBox<>(SmerVetra.values());
         this.posuvnikSilyVetra = new JSlider(0, 100, 50);
         this.popisSilyVetra = new JLabel();
         this.vyberSmeruVetra.addActionListener(e -> this.zmenVietor());
         this.posuvnikSilyVetra.addChangeListener(e -> this.zmenVietor());
 
+        // --- Monitory ---
         this.monitorVyhorene = new JLabel();
         this.monitorVyhorene.setFont(this.monitorVyhorene.getFont().deriveFont(Font.BOLD, 18f));
         this.monitorKroky = new JLabel();
@@ -116,6 +139,7 @@ public class HlavneOkno extends JFrame {
 
         this.casovac = new Timer(this.vypocitajOneskorenie(), e -> this.jedenKrok());
         this.posuvnikRychlost.addChangeListener(e -> {
+            // aj prvý krok po stlačení Go má počkať podľa posuvníka
             this.casovac.setDelay(this.vypocitajOneskorenie());
             this.casovac.setInitialDelay(this.vypocitajOneskorenie());
         });
@@ -128,6 +152,8 @@ public class HlavneOkno extends JFrame {
         this.aktualizujTlacidla();
         this.nastavStav("Nastav hustotu a stlač Setup (S).");
 
+        // Pri zatvorení okna zastavíme časovač - inak by Java bežala ďalej na pozadí
+        // (v BlueJ by simulácia pokračovala neviditeľne a mimo BlueJ by sa program neukončil).
         this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         this.addWindowListener(new WindowAdapter() {
             @Override
@@ -141,6 +167,11 @@ public class HlavneOkno extends JFrame {
         this.setVisible(true);
     }
 
+    // ------------------------------------------------------------------
+    // Akcie
+    // ------------------------------------------------------------------
+
+    /** Setup: nový náhodný les podľa hustoty. Seed si pamätáme pre Reset. */
     private void setup() {
         this.casovac.stop();
         this.hustotaLesa = this.posuvnikHustota.getValue();
@@ -152,6 +183,7 @@ public class HlavneOkno extends JFrame {
         this.nastavStav("Les pripravený (hustota " + this.posuvnikHustota.getValue() + " %). Stlač Go.");
     }
 
+    /** Reset: ten istý les (rovnaký seed) od začiatku – na porovnanie behov. */
     private void reset() {
         if (this.les == null) {
             return;
@@ -162,7 +194,10 @@ public class HlavneOkno extends JFrame {
         this.nastavStav("Reset – ten istý les od začiatku. Stlač Go.");
     }
 
+    /** Spoločná časť Setup a Reset: nová simulácia nad aktuálnym lesom. */
     private void spustiOdZaciatku() {
+        // seed odvodený od seedu lesa -> Reset zopakuje rovnaký priebeh aj pri vetre
+        // (posunutý, aby les a simulácia nepoužívali tú istú postupnosť náhodných čísel)
         this.simulacia = new Simulacia(this.les, this.seed + 0x9E3779B97F4A7C15L);
         this.zobrazenie.setSimulacia(this.simulacia);
         this.zmenVietor();
@@ -214,6 +249,7 @@ public class HlavneOkno extends JFrame {
         }
     }
 
+    /** Pošle aktuálny smer a silu vetra do simulácie (Člen 2). */
     private void zmenVietor() {
         this.aktualizujPopisVetra();
         if (this.simulacia != null) {
@@ -253,6 +289,7 @@ public class HlavneOkno extends JFrame {
         String subor = vyber.getSelectedFile().getPath();
         Experiment experiment = new Experiment(SIRKA_LESA, VYSKA_LESA, hustotaOd, hustotaDo, (Integer)opakovania.getValue());
 
+        // experiment trvá niekoľko sekúnd - beží na pozadí, aby okno nezamrzlo
         this.tlacidloExperiment.setEnabled(false);
         this.nastavStav("Experiment beží...");
         Thread vlakno = new Thread(() -> {
@@ -263,6 +300,7 @@ public class HlavneOkno extends JFrame {
             } catch (IOException e) {
                 sprava = "Nepodarilo sa uložiť CSV: " + e.getMessage();
             } catch (RuntimeException e) {
+                // aby tlačidlo Experiment neostalo navždy vypnuté
                 sprava = "Experiment zlyhal: " + e;
             }
             String vysledok = sprava;
@@ -272,10 +310,14 @@ public class HlavneOkno extends JFrame {
                 JOptionPane.showMessageDialog(this, vysledok);
             });
         });
-
+        // vlákno na pozadí nebráni ukončeniu programu po zatvorení okna
         vlakno.setDaemon(true);
         vlakno.start();
     }
+
+    // ------------------------------------------------------------------
+    // Aktualizácia prvkov
+    // ------------------------------------------------------------------
 
     private void aktualizujTlacidla() {
         boolean lesExistuje = this.simulacia != null;
@@ -300,7 +342,7 @@ public class HlavneOkno extends JFrame {
 
     private void aktualizujPopisHustoty() {
         String text = "Hustota lesa: " + this.posuvnikHustota.getValue() + " %";
-
+        // Ako v NetLogu: nová hustota sa prejaví až po Setup
         if (this.les != null && this.hustotaLesa != this.posuvnikHustota.getValue()) {
             text += " (po Setup)";
         }
@@ -321,6 +363,10 @@ public class HlavneOkno extends JFrame {
         double podiel = this.posuvnikRychlost.getValue() / 100.0;
         return (int)Math.round(MAX_ONESKORENIE - podiel * (MAX_ONESKORENIE - MIN_ONESKORENIE));
     }
+
+    // ------------------------------------------------------------------
+    // Rozloženie okna a skratky
+    // ------------------------------------------------------------------
 
     private void poskladajOkno() {
         JPanel tlacidla1 = this.riadokTlacidiel(this.tlacidloSetup, this.tlacidloGo, this.tlacidloKrok);
@@ -373,6 +419,7 @@ public class HlavneOkno extends JFrame {
     private JPanel riadokTlacidiel(JButton... tlacidla) {
         JPanel riadok = new JPanel(new GridLayout(1, 0, 5, 0));
         for (JButton t : tlacidla) {
+            // Tlačidlá nedostanú focus, aby medzerník nespúšťal tlačidlo pod kurzorom
             t.setFocusable(false);
             riadok.add(t);
         }
@@ -387,6 +434,7 @@ public class HlavneOkno extends JFrame {
         panel.add(prvok);
     }
 
+    /** S = Setup, medzerník = Go/Pauza, K = Krok, R = Reset. */
     private void nastavKlavesoveSkratky() {
         this.vyberSmeruVetra.setFocusable(false);
         this.pridajSkratku("S", "setup", this::setup);

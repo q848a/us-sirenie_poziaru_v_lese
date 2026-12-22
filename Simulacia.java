@@ -2,6 +2,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Šírenie ohňa do 4 susedov (sever, juh, východ, západ).
+ * Horiace políčko -> dohorieva (2 kroky) -> vyhorené.
+ *
+ * Vietor fúka V SMERE, ktorý je zvolený (napr. VYCHOD = fúka doprava):
+ *  - proti vetru sa oheň šíri s menšou pravdepodobnosťou (1 – 0,8 · sila),
+ *  - po vetre môže oheň preskočiť jedno políčko bez stromu
+ *    (s pravdepodobnosťou 0,5 · sila), takže vietor požiaru aj pomáha.
+ */
 public class Simulacia {
     private static final double SPOMALENIE_PROTI_VETRU = 0.8;
     private static final double SANCA_PRESKOKU = 0.5;
@@ -17,6 +26,7 @@ public class Simulacia {
         this(les, new Random().nextLong());
     }
 
+    /** Rovnaký seed + rovnaký les = rovnaký priebeh aj pri vetre (Reset). */
     public Simulacia(Les les, long seed) {
         this.les = les;
         this.intenzita = new int[les.getSirka()][les.getVyska()];
@@ -68,6 +78,7 @@ public class Simulacia {
                                 noveOhne.add(new int[]{nx, ny});
                             }
                         } else if (poVetre) {
+                            // vietor prenesie iskru cez jedno políčko bez stromu
                             int px = nx + s[0];
                             int py = ny + s[1];
                             if (this.jeVLese(px, py) && this.les.getStav(px, py) == StavPolicka.STROM
@@ -78,6 +89,7 @@ public class Simulacia {
                     }
                     this.les.setStav(x, y, StavPolicka.DOHORIEVA);
                     this.intenzita[x][y] = 2;
+
                 } else if (stav == StavPolicka.DOHORIEVA) {
                     if (this.intenzita[x][y] > 1) {
                         this.intenzita[x][y] = 1;
@@ -112,11 +124,13 @@ public class Simulacia {
         return this.pocetKrokov;
     }
 
+    /** Nastaví vietor. null = bez vetra, sila sa oreže na rozsah 0 – 1. */
     public void setVietor(SmerVetra smer, double sila) {
         this.smerVetra = smer == null ? SmerVetra.ZIADNY : smer;
         this.silaVetra = Double.isNaN(sila) ? 0 : Math.max(0, Math.min(1, sila));
     }
 
+    /** Intenzita ohňa 0 – 3 (3 = horí naplno, 2 a 1 = uhlíky dohasínajú). */
     public int getIntenzita(int x, int y) {
         return this.intenzita[x][y];
     }
