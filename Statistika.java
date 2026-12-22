@@ -1,4 +1,3 @@
-
 /**
  * Výsledky simulácie: percento vyhoreného lesa, počet krokov
  * a informácia, či oheň dosiahol pravý okraj.
@@ -44,6 +43,10 @@ public class Statistika {
 
     /** Vráti true, ak oheň zasiahol aspoň jedno políčko v poslednom stĺpci. */
     public static boolean dosiahlPravyOkraj(Les les) {
+        // pri jedinom stĺpci je ľavý okraj zároveň pravý - prechod nemá zmysel
+        if (les.getSirka() < 2) {
+            return false;
+        }
         int x = les.getSirka() - 1;
         for (int y = 0; y < les.getVyska(); y++) {
             if (Statistika.jeZasiahnute(les.getStav(x, y))) {

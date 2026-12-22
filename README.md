@@ -17,15 +17,21 @@ main(String[] args) v triede Main.
 
 ## Ovládanie
 
-- Density – nastavenie hustoty lesa.
+- Hustota lesa – nastavenie hustoty lesa.
 - Setup – vytvorenie lesa.
-- Go / Pause – spustenie a pozastavenie simulácie.
+- Go / Pauza – spustenie a pozastavenie simulácie.
 - Krok – vykonanie jedného kroku.
 - Reset – obnovenie pôvodného lesa.
 - Experiment – opakované simulácie a export CSV.
 
 Používateľ môže nastaviť aj rýchlosť simulácie,
-smer a silu vetra.
+smer a silu vetra. Smer vetra znamená, KAM vietor
+fúka (napr. „Na východ" fúka doprava). Proti vetru
+sa oheň šíri pomalšie, po vetre môže preskočiť
+jedno políčko bez stromu.
+
+Klávesové skratky: S = Setup, medzerník = Go/Pauza,
+K = Krok, R = Reset.
 
 ## Členovia tímu
 

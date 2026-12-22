@@ -116,6 +116,13 @@ public class HlavneOkno extends JFrame {
 
         // --- Rýchlosť ---
         this.posuvnikRychlost = new JSlider(0, 100, 70);
+        java.util.Hashtable<Integer, JLabel> popisyRychlosti = new java.util.Hashtable<>();
+        popisyRychlosti.put(0, new JLabel("pomaly"));
+        popisyRychlosti.put(100, new JLabel("rýchlo"));
+        this.posuvnikRychlost.setLabelTable(popisyRychlosti);
+        this.posuvnikRychlost.setMajorTickSpacing(25);
+        this.posuvnikRychlost.setPaintTicks(true);
+        this.posuvnikRychlost.setPaintLabels(true);
 
         // --- Vietor (Člen 2: Simulacia.setVietor) ---
         this.vyberSmeruVetra = new JComboBox<>(SmerVetra.values());
@@ -131,7 +138,11 @@ public class HlavneOkno extends JFrame {
         this.stavovyRiadok = new JLabel(" ");
 
         this.casovac = new Timer(this.vypocitajOneskorenie(), e -> this.jedenKrok());
-        this.posuvnikRychlost.addChangeListener(e -> this.casovac.setDelay(this.vypocitajOneskorenie()));
+        this.posuvnikRychlost.addChangeListener(e -> {
+            // aj prvý krok po stlačení Go má počkať podľa posuvníka
+            this.casovac.setDelay(this.vypocitajOneskorenie());
+            this.casovac.setInitialDelay(this.vypocitajOneskorenie());
+        });
 
         this.poskladajOkno();
         this.nastavKlavesoveSkratky();
@@ -151,6 +162,7 @@ public class HlavneOkno extends JFrame {
             }
         });
         this.pack();
+        this.setMinimumSize(new Dimension(820, 520));
         this.setLocationRelativeTo(null);
         this.setVisible(true);
     }
@@ -184,7 +196,10 @@ public class HlavneOkno extends JFrame {
 
     /** Spoločná časť Setup a Reset: nová simulácia nad aktuálnym lesom. */
     private void spustiOdZaciatku() {
-        this.simulacia = new Simulacia(this.les);
+        // seed odvodený od seedu lesa -> Reset zopakuje rovnaký priebeh aj pri vetre
+        // (posunutý, aby les a simulácia nepoužívali tú istú postupnosť náhodných čísel)
+        this.simulacia = new Simulacia(this.les, this.seed + 0x9E3779B97F4A7C15L);
+        this.zobrazenie.setSimulacia(this.simulacia);
         this.zmenVietor();
         this.simulacia.zapalLavyOkraj();
 
@@ -221,6 +236,10 @@ public class HlavneOkno extends JFrame {
         this.graf.pridajBod(this.simulacia.getPocetKrokov(), percento);
         this.zobrazenie.repaint();
         this.aktualizujMonitory();
+
+        if (!this.casovac.isRunning()) {
+            this.nastavStav("Krok " + this.simulacia.getPocetKrokov() + " – pokračuj Krokom (K) alebo Go.");
+        }
 
         if (this.simulacia.jeKoniec()) {
             this.casovac.stop();
@@ -313,16 +332,16 @@ public class HlavneOkno extends JFrame {
 
     private void aktualizujMonitory() {
         if (this.les == null) {
-            this.monitorVyhorene.setText("Percent burned: –");
+            this.monitorVyhorene.setText("Vyhorené: –");
             this.monitorKroky.setText("Kroky: 0");
             return;
         }
-        this.monitorVyhorene.setText(String.format("Percent burned: %.1f %%", Statistika.percentoVyhorene(this.les)));
+        this.monitorVyhorene.setText(String.format("Vyhorené: %.1f %%", Statistika.percentoVyhorene(this.les)));
         this.monitorKroky.setText("Kroky: " + this.simulacia.getPocetKrokov());
     }
 
     private void aktualizujPopisHustoty() {
-        String text = "Density: " + this.posuvnikHustota.getValue() + " %";
+        String text = "Hustota lesa: " + this.posuvnikHustota.getValue() + " %";
         // Ako v NetLogu: nová hustota sa prejaví až po Setup
         if (this.les != null && this.hustotaLesa != this.posuvnikHustota.getValue()) {
             text += " (po Setup)";
@@ -365,7 +384,7 @@ public class HlavneOkno extends JFrame {
         vlavo.add(Box.createVerticalStrut(5));
         this.pridajDoPanela(vlavo, tlacidla2);
         vlavo.add(Box.createVerticalStrut(15));
-        this.pridajDoPanela(vlavo, new JLabel("Rýchlosť (pomaly – rýchlo):"));
+        this.pridajDoPanela(vlavo, new JLabel("Rýchlosť simulácie:"));
         this.pridajDoPanela(vlavo, this.posuvnikRychlost);
         vlavo.add(Box.createVerticalStrut(15));
         this.pridajDoPanela(vlavo, new JLabel("Smer vetra:"));

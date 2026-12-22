@@ -19,7 +19,8 @@ public class Experiment {
         this.vyska = vyska;
         this.hustotaOd = hustotaOd;
         this.hustotaDo = hustotaDo;
-        this.opakovania = opakovania;
+        // aspoň jedno opakovanie, inak by priemery vyšli NaN
+        this.opakovania = Math.max(1, opakovania);
     }
 
     /**

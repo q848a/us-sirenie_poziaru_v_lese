@@ -1,10 +1,12 @@
-
+/**
+ * Smer, KAM vietor fúka (dx, dy = posun v mriežke). Napr. VYCHOD fúka doprava.
+ */
 public enum SmerVetra {
     ZIADNY(0, 0, "Žiadny"),
-    SEVER(0, -1, "Sever (hore)"),
-    JUH(0, 1, "Juh (dole)"),
-    VYCHOD(1, 0, "Východ (vpravo)"),
-    ZAPAD(-1, 0, "Západ (vľavo)");
+    SEVER(0, -1, "Na sever (hore)"),
+    JUH(0, 1, "Na juh (dole)"),
+    VYCHOD(1, 0, "Na východ (vpravo)"),
+    ZAPAD(-1, 0, "Na západ (vľavo)");
 
     private final int dx;
     private final int dy;
