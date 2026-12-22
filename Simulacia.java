@@ -29,27 +29,6 @@ public class Simulacia {
         }
     }
 
-
-
-public class Simulacia {
-    private final Les les;
-    private int pocetKrokov;
-
-    public Simulacia(Les les) {
-        this.les = les;
-        this.pocetKrokov = 0;
-    }
-
-   
-    public void zapalLavyOkraj() {
-        for (int y = 0; y < this.les.getVyska(); y++) {
-            if (this.les.getStav(0, y) == StavPolicka.STROM) {
-                this.les.setStav(0, y, StavPolicka.HORI);
-            }
-        }
-    }
-
-
     public void krok() {
         List<int[]> noveOhne = new ArrayList<>();
         int[][] smery = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
@@ -93,23 +72,9 @@ public class Simulacia {
         for (int[] p : noveOhne) {
             this.les.setStav(p[0], p[1], StavPolicka.HORI);
             this.intenzita[p[0]][p[1]] = 3;
-                        if (nx >= 0 && ny >= 0 && nx < this.les.getSirka() && ny < this.les.getVyska()
-                                && this.les.getStav(nx, ny) == StavPolicka.STROM) {
-                            noveOhne.add(new int[]{nx, ny});
-                        }
-                    }
-                    this.les.setStav(x, y, StavPolicka.DOHORIEVA);
-                } else if (stav == StavPolicka.DOHORIEVA) {
-                    this.les.setStav(x, y, StavPolicka.VYHORENE);
-                }
-            }
-        }
-        for (int[] p : noveOhne) {
-            this.les.setStav(p[0], p[1], StavPolicka.HORI);
         }
         this.pocetKrokov++;
     }
-
 
     public boolean jeKoniec() {
         for (int x = 0; x < this.les.getSirka(); x++) {
