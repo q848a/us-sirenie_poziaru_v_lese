@@ -1,18 +1,12 @@
 @echo off
-rem ==========================================================
-rem  Sirenie poziaru v lese - spustenie bez BlueJ (Windows)
-rem  Staci dvojklik na tento subor.
-rem ==========================================================
 setlocal
 cd /d "%~dp0"
 
-rem 1) Prenosna verzia: vlastna Java v priecinku "java" a SireniePoziaru.jar
 if exist "java\bin\javaw.exe" if exist "SireniePoziaru.jar" (
     start "" "java\bin\javaw.exe" -jar "SireniePoziaru.jar"
     exit /b 0
 )
 
-rem 2) Hotovy SireniePoziaru.jar a Java na PATH
 if exist "SireniePoziaru.jar" (
     where javaw >nul 2>nul && (
         start "" javaw -jar "SireniePoziaru.jar"
@@ -20,7 +14,6 @@ if exist "SireniePoziaru.jar" (
     )
 )
 
-rem 3) Zdrojove subory: najdi JDK - PATH, BlueJ FRI Edition, BlueJ
 set "JAVAC="
 set "JAVAW="
 where javac >nul 2>nul && (

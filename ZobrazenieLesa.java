@@ -4,10 +4,6 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 
-/**
- * Vykreslenie lesa. Les sa prispôsobí veľkosti panela a je vycentrovaný.
- * Dohorievajúce políčka (uhlíky) tmavnú podľa intenzity zo Simulacie.
- */
 public class ZobrazenieLesa extends JPanel {
     public static final Color FARBA_STROM = new Color(34, 139, 34);
     public static final Color FARBA_HORI = Color.RED;
@@ -22,7 +18,7 @@ public class ZobrazenieLesa extends JPanel {
 
     public ZobrazenieLesa() {
         this.setPreferredSize(new Dimension(600, 600));
-        // pozadie je iné ako prázdne políčka, aby bolo vidno okraj lesa
+
         this.setBackground(FARBA_POZADIA);
     }
 
@@ -31,7 +27,6 @@ public class ZobrazenieLesa extends JPanel {
         this.prekresli();
     }
 
-    /** Voliteľné: simulácia dodá intenzitu ohňa pre odtiene uhlíkov. */
     public void setSimulacia(Simulacia simulacia) {
         this.simulacia = simulacia;
         this.prekresli();
@@ -58,7 +53,6 @@ public class ZobrazenieLesa extends JPanel {
         int velkostPolicka = Math.min(this.getWidth() / sirka, this.getHeight() / vyska);
         double mierka = 1.0;
         if (velkostPolicka < 1) {
-            // panel je menší ako mriežka: zmenšíme celý les, aby sa zmestil celý
             velkostPolicka = 1;
             mierka = Math.min((double)this.getWidth() / sirka, (double)this.getHeight() / vyska);
         }
@@ -84,7 +78,6 @@ public class ZobrazenieLesa extends JPanel {
         return ZobrazenieLesa.farbaStavu(stav);
     }
 
-    /** Farba stavu políčka – používa ju aj Legenda, aby farby sedeli. */
     public static Color farbaStavu(StavPolicka stav) {
         if (stav == null) {
             return FARBA_PRAZDNE;

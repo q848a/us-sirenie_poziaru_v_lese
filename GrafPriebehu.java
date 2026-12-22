@@ -11,10 +11,6 @@ import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Čiarový graf: percento vyhoreného lesa podľa kroku simulácie.
- * GUI volá vymaz() pri Setup/Reset a pridajBod(...) po každom kroku.
- */
 public class GrafPriebehu extends JPanel {
     private static final Color FARBA_CIARY = new Color(37, 125, 224);
     private static final Color FARBA_MRIEZKY = new Color(220, 220, 220);
@@ -35,14 +31,12 @@ public class GrafPriebehu extends JPanel {
         this.setBorder(javax.swing.BorderFactory.createLineBorder(FARBA_MRIEZKY));
     }
 
-    /** Uloží bod (krok, percento 0 – 100) a prekreslí graf. */
     public void pridajBod(int krok, double percento) {
         this.kroky.add(krok);
         this.percenta.add(Math.max(0, Math.min(100, percento)));
         this.repaint();
     }
 
-    /** Vymaže všetky body (nová simulácia). */
     public void vymaz() {
         this.kroky.clear();
         this.percenta.clear();
@@ -67,7 +61,6 @@ public class GrafPriebehu extends JPanel {
             return;
         }
 
-        // vodorovné čiary a popisy osi y (0, 25, 50, 75, 100 %)
         for (int p = 0; p <= 100; p += 25) {
             int y = y0 + h - (int)Math.round(p / 100.0 * h);
             g2.setColor(FARBA_MRIEZKY);
@@ -83,7 +76,7 @@ public class GrafPriebehu extends JPanel {
         for (int k : this.kroky) {
             maxKrok = Math.max(maxKrok, k);
         }
-        // popisy osi x: 0 a posledný krok
+
         g2.setColor(Color.DARK_GRAY);
         int textY = y0 + h + fm.getAscent() + 4;
         g2.drawString("0", x0, textY);

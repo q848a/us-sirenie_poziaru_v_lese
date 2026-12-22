@@ -1,9 +1,5 @@
 import java.util.Random;
 
-/**
- * Les je mriežka políčok. Každé políčko je strom s pravdepodobnosťou
- * "hustota", inak je prázdne. Rovnaký seed vytvorí vždy rovnaký les.
- */
 public class Les {
     private final StavPolicka[][] policka;
     private final StavPolicka[][] povodnyStav;
@@ -41,10 +37,6 @@ public class Les {
         return this.policka[x][y];
     }
 
-    /**
-     * Zmení stav políčka. Počet stromov sa priebežne upravuje,
-     * aby percento vyhoreného lesa sedelo aj pri ručne upravenom lese.
-     */
     public void setStav(int x, int y, StavPolicka stav) {
         if (stav == null) {
             stav = StavPolicka.PRAZDNE;
@@ -65,7 +57,6 @@ public class Les {
         return this.policka[0].length;
     }
 
-    /** Počet políčok, ktoré sú alebo boli stromom (strom, horí, dohorieva, vyhorené). */
     public int getPocetStromov() {
         return this.pocetStromov;
     }
@@ -74,7 +65,6 @@ public class Les {
         return this.hustota;
     }
 
-    /** Vráti les presne do stavu po vygenerovaní (pre tlačidlo Reset). */
     public void reset() {
         this.pocetStromov = 0;
         for (int x = 0; x < this.getSirka(); x++) {

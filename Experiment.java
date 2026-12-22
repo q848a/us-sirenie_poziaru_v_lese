@@ -2,11 +2,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-/**
- * Spustí simuláciu pre rozsah hustôt (po 1 %), každú hustotu viackrát,
- * a do CSV uloží priemerné percento vyhoreného lesa, priemerný počet krokov
- * a pravdepodobnosť prechodu ohňa. Ukazuje kritickú hranicu okolo 59 %.
- */
 public class Experiment {
     private final int sirka;
     private final int vyska;
@@ -19,14 +14,10 @@ public class Experiment {
         this.vyska = vyska;
         this.hustotaOd = hustotaOd;
         this.hustotaDo = hustotaDo;
-        // aspoň jedno opakovanie, inak by priemery vyšli NaN
+
         this.opakovania = Math.max(1, opakovania);
     }
 
-    /**
-     * Spustí experiment a výsledky uloží do CSV súboru.
-     * CSV používa bodkočiarku a desatinnú čiarku (slovenský Excel).
-     */
     public void spusti(String csvSubor) throws IOException {
         try (PrintWriter csv = new PrintWriter(new FileWriter(csvSubor))) {
             csv.println("hustota;priemer_vyhorene;priemer_krokov;pravdepodobnost_prechodu");
