@@ -23,6 +23,8 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.Random;
@@ -139,7 +141,15 @@ public class HlavneOkno extends JFrame {
         this.aktualizujTlacidla();
         this.nastavStav("Nastav hustotu a stlač Setup (S).");
 
+        // Pri zatvorení okna zastavíme časovač - inak by Java bežala ďalej na pozadí
+        // (v BlueJ by simulácia pokračovala neviditeľne a mimo BlueJ by sa program neukončil).
         this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                HlavneOkno.this.casovac.stop();
+            }
+        });
         this.pack();
         this.setLocationRelativeTo(null);
         this.setVisible(true);
@@ -263,13 +273,16 @@ public class HlavneOkno extends JFrame {
         // experiment trvá niekoľko sekúnd - beží na pozadí, aby okno nezamrzlo
         this.tlacidloExperiment.setEnabled(false);
         this.nastavStav("Experiment beží...");
-        new Thread(() -> {
+        Thread vlakno = new Thread(() -> {
             String sprava;
             try {
                 experiment.spusti(subor);
                 sprava = "Experiment hotový, výsledky uložené do " + subor;
             } catch (IOException e) {
                 sprava = "Nepodarilo sa uložiť CSV: " + e.getMessage();
+            } catch (RuntimeException e) {
+                // aby tlačidlo Experiment neostalo navždy vypnuté
+                sprava = "Experiment zlyhal: " + e;
             }
             String vysledok = sprava;
             SwingUtilities.invokeLater(() -> {
@@ -277,7 +290,10 @@ public class HlavneOkno extends JFrame {
                 this.nastavStav(vysledok);
                 JOptionPane.showMessageDialog(this, vysledok);
             });
-        }).start();
+        });
+        // vlákno na pozadí nebráni ukončeniu programu po zatvorení okna
+        vlakno.setDaemon(true);
+        vlakno.start();
     }
 
     // ------------------------------------------------------------------

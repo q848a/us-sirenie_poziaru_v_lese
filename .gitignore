@@ -1,3 +1,7 @@
 # BlueJ / Java
 *.class
 *.ctxt
+
+# vystupy spustacieho skriptu
+build/
+*.jar
